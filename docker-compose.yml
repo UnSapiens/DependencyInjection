@@ -1,0 +1,41 @@
+services:
+  # 1. Сервис брокера сообщений
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq_broker
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"      # Порт для подключения приложений (C#)
+      - "15672:15672"    # Порт для веб-панели управления (логин/пароль: guest/guest)
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq # Сохраняет данные при перезапуске
+    healthcheck: # Проверка, что RabbitMQ полностью запустился и готов принимать соединения
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Сервис отправки сообщений
+  publisher:
+    build:
+      context: .                  # Контекст сборки — корень решения
+      dockerfile: Publisher/Dockerfile # Путь к конкретному Dockerfile
+    container_name: dotnet_publisher
+    environment:
+      - RABBITMQ_HOST=rabbitmq    # Имя сервиса rabbitmq выше становится его DNS-именем в сети Docker
+    depends_on:
+      - rabbitmq
+
+  # 3. Сервис получения сообщений
+  consumer:
+    build:
+      context: .
+      dockerfile: Consumer/Dockerfile
+    container_name: dotnet_consumer
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      - rabbitmq
+
+volumes:
+  rabbitmq_data:

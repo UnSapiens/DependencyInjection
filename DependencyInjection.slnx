@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Consumer/">
+    <Project Path="Consumer/Consumer.csproj" Id="2769fdc6-6834-441c-877d-5795668eaaa7" />
+  </Folder>
+  <Folder Name="/Publisher/">
+    <Project Path="Publisher/Publisher.csproj" Id="73e14d86-ed2b-4fc0-8f82-14d3d9f12bde" />
+  </Folder>
+  <Folder Name="/Элементы решения/">
+    <File Path="docker-compose.yml" />
+  </Folder>
+  <Project Path="DependencyInjection/DependencyInjection.csproj" />
+</Solution>
